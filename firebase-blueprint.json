@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "GreetingCard": {
+      "title": "GreetingCard",
+      "description": "Personalized Christmas greeting card metadata accessible publicly by its unique document ID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique shareable URL slug for the greeting card."
+        },
+        "receiverName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Name of the person receiving the Christmas card."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional sender name."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Personalized Christmas greeting message body."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["midnight-gold", "emerald-pine", "frost-crystal", "royal-crimson"],
+          "description": "Visual card stationery theme."
+        },
+        "musicEnabled": {
+          "type": "boolean",
+          "description": "Whether background music prompt is enabled by default."
+        },
+        "hasPhoto": {
+          "type": "boolean",
+          "description": "Whether a receiver photo is stored in the linked cardPhotos collection."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the card is publicly viewable at its unique URL."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the administrator who created the card."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the card was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the card was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "receiverName",
+        "senderName",
+        "message",
+        "theme",
+        "musicEnabled",
+        "hasPhoto",
+        "published",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CardPhoto": {
+      "title": "CardPhoto",
+      "description": "Optimized receiver photograph stored separately so listing greetingCards stays lightweight.",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the parent GreetingCard document."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 350000,
+          "pattern": "^data:image/(jpeg|jpg|png|webp);base64,",
+          "description": "Compressed base64 image data URI strictly capped at 350KB."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"],
+          "description": "Image MIME type."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the administrator who uploaded the photo."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the photo was stored."
+        }
+      },
+      "required": ["cardId", "dataUrl", "mimeType", "ownerUid", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized administrator directory document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role."
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/greetingCards/{cardId}": {
+      "schema": { "$ref": "#/entities/GreetingCard" },
+      "description": "Personalized Christmas greeting cards. Publicly readable by exact cardId when published == true; listing, creating, updating, and deleting are strictly admin-only."
+    },
+    "/cardPhotos/{cardId}": {
+      "schema": { "$ref": "#/entities/CardPhoto" },
+      "description": "Compressed optional receiver photos linked 1:1 to greetingCards/{cardId}. Public get allowed only when the parent card is published; all writes and list queries are strictly admin-only."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Additional administrator records. Locked down so clients cannot self-promote."
+    }
+  }
+}
