@@ -6,6 +6,7 @@ import { AdminPage } from './pages/AdminPage';
 import { StudioPage } from './pages/StudioPage';
 import { parseAppRoute } from './lib/cardUtils';
 import { testFirestoreConnection } from './lib/firebase';
+import { CursorThemeProvider } from './lib/cursorThemes';
 
 export default function App() {
   const [pathname, setPathname] = useState(() =>
@@ -30,7 +31,8 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
+      <CursorThemeProvider>
+        <MotionConfig reducedMotion="user">
         {route.view === 'admin' ? (
           <AdminPage
             onNavigateHome={() => navigate('/')}
@@ -46,7 +48,8 @@ export default function App() {
             onOpenCard={(cardId) => navigate(`/card/${encodeURIComponent(cardId)}`)}
           />
         )}
-      </MotionConfig>
+        </MotionConfig>
+      </CursorThemeProvider>
     </ErrorBoundary>
   );
 }

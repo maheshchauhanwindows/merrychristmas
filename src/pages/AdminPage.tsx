@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { GreetingCard } from '../components/GreetingCard';
+import { CursorPicker } from '../components/CursorPicker';
 import {
   auth,
   checkIsAuthorizedAdmin,
@@ -410,6 +411,7 @@ export function AdminPage({ onNavigateHome, onOpenCard }: AdminPageProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            <CursorPicker direction="down" />
             <button
               type="button"
               onClick={onNavigateHome}

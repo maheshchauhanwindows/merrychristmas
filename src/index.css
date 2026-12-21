@@ -217,3 +217,24 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(228, 184, 94, 0.5);
 }
+
+/* Christmas cursor themes */
+html[data-cursor="santa"] * {
+  cursor: url('/cursors/santa-hand.svg') 15 2, auto;
+}
+
+html[data-cursor="grinch"] * {
+  cursor: url('/cursors/grinch-hand.svg') 15 2, auto;
+}
+
+html[data-cursor="ice"] * {
+  cursor: url('/cursors/ice-crystal.svg') 16 16, auto;
+}
+
+html[data-cursor="sock"] * {
+  cursor: url('/cursors/stocking.svg') 10 4, auto;
+}
+
+html[data-cursor="candycane"] * {
+  cursor: url('/cursors/candy-cane.svg') 16 4, auto;
+}

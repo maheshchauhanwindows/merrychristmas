@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -11,6 +12,8 @@ import {
   BellOff,
 } from 'lucide-react';
 import type { CameraPreset } from '../three/WonderlandEngine';
+import { getCursorTheme, useCursorTheme } from '../lib/cursorThemes';
+import { CursorOptions, CursorThumb } from './CursorPicker';
 
 interface ControlDockProps {
   collapsed: boolean;
@@ -54,8 +57,25 @@ export function ControlDock({
   cardOpen,
   showOpenButton = false,
 }: ControlDockProps) {
+  const [cursorOpen, setCursorOpen] = useState(false);
+  const { cursor } = useCursorTheme();
+  const activeCursor = getCursorTheme(cursor);
+
   return (
     <div className="pointer-events-none fixed right-0 bottom-4 left-0 z-30 flex flex-col items-center px-3">
+      {/* Cursor style options panel */}
+      {cursorOpen && !collapsed && (
+        <div
+          id="cursor-options"
+          className="surface-night pointer-events-auto mb-1.5 max-w-[min(1080px,96vw)] rounded-2xl px-3 py-2"
+        >
+          <p className="px-0.5 pb-1.5 text-[11px] font-medium tracking-[0.14em] text-[#e4b85e]">
+            Cursor Style
+          </p>
+          <CursorOptions onSelected={() => setCursorOpen(false)} />
+        </div>
+      )}
+
       {/* Collapse / Expand toggle */}
       <button
         type="button"
@@ -185,6 +205,25 @@ export function ControlDock({
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{reducedMotion ? 'Still View' : '3D Motion'}</span>
+          </button>
+
+          <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-white/12 sm:inline-block" />
+
+          {/* Cursor style picker */}
+          <button
+            type="button"
+            onClick={() => setCursorOpen((open) => !open)}
+            aria-expanded={cursorOpen}
+            aria-controls="cursor-options"
+            aria-label={`Change cursor style. Current: ${activeCursor.label}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6df9d] ${
+              cursorOpen
+                ? 'bg-[#e4b85e]/20 text-[#f6df9d]'
+                : 'text-[#c9d7ee] hover:bg-white/6 hover:text-[#f4f8fc]'
+            }`}
+          >
+            <CursorThumb theme={activeCursor} className="h-3.5 w-3.5" />
+            <span>Cursor</span>
           </button>
         </nav>
       )}

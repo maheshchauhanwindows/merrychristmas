@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { GreetingCard } from '../components/GreetingCard';
+import { CursorPicker } from '../components/CursorPicker';
 import {
   auth,
   checkIsAuthorizedAdmin,
@@ -349,6 +350,7 @@ export function StudioPage({ onOpenCard }: StudioPageProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <CursorPicker direction="down" />
             <button
               type="button"
               onClick={() => onOpenCard('demo-noel')}
