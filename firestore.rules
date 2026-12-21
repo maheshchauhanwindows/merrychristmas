@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 4
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Admin check: verified primary owner email OR explicit trusted record in /admins/{uid}
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'maheshchauhanwindows@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTheme(theme) {
+      return theme is string
+        && theme in ['midnight-gold', 'emerald-pine', 'frost-crystal', 'royal-crimson'];
+    }
+
+    function isValidGreetingCard(data, cardId) {
+      return data.keys().hasAll([
+          'id', 'receiverName', 'senderName', 'message', 'theme',
+          'musicEnabled', 'hasPhoto', 'published', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'receiverName', 'senderName', 'message', 'theme',
+          'musicEnabled', 'hasPhoto', 'published', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == cardId && isValidId(data.id)
+        && data.receiverName is string && data.receiverName.size() >= 1 && data.receiverName.size() <= 80
+        && data.senderName is string && data.senderName.size() <= 80
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1200
+        && isValidTheme(data.theme)
+        && data.musicEnabled is bool
+        && data.hasPhoto is bool
+        && data.published is bool
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCardPhoto(data, cardId) {
+      return data.keys().hasAll(['cardId', 'dataUrl', 'mimeType', 'ownerUid', 'updatedAt'])
+        && data.keys().hasOnly(['cardId', 'dataUrl', 'mimeType', 'ownerUid', 'updatedAt'])
+        && data.cardId is string && data.cardId == cardId && isValidId(data.cardId)
+        && data.mimeType is string && data.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 32
+        && data.dataUrl.size() <= 350000
+        && data.dataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,')
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // Personalized Christmas greeting cards
+    match /greetingCards/{cardId} {
+      // Single-card public get allowed ONLY when published; admins can inspect drafts too
+      allow get: if isValidId(cardId) && (
+        (existing().published == true)
+        || isAdmin()
+      );
+
+      // List queries are strictly admin-only — public cannot scrape card directory
+      allow list: if isAdmin();
+
+      // Create strictly admin-only with schema + identity + server timestamp integrity
+      allow create: if isAdmin()
+        && isValidId(cardId)
+        && isValidGreetingCard(incoming(), cardId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update strictly admin-only; id, ownerUid, and createdAt are immutable
+      allow update: if isAdmin()
+        && isValidId(cardId)
+        && isValidGreetingCard(incoming(), cardId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'receiverName', 'senderName', 'message', 'theme',
+          'musicEnabled', 'hasPhoto', 'published', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(cardId);
+    }
+
+    // Optional compressed receiver photos linked 1:1 to greetingCards/{cardId}
+    match /cardPhotos/{cardId} {
+      // Public get allowed only when parent card exists and is published (or admin)
+      allow get: if isValidId(cardId) && (
+        (exists(/databases/$(database)/documents/greetingCards/$(cardId))
+          && get(/databases/$(database)/documents/greetingCards/$(cardId)).data.published == true)
+        || isAdmin()
+      );
+
+      // No public listing of uploaded photos
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(cardId)
+        && isValidCardPhoto(incoming(), cardId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(cardId)
+        && isValidCardPhoto(incoming(), cardId)
+        && incoming().cardId == existing().cardId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dataUrl', 'mimeType', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(cardId);
+    }
+
+    // Trusted admin records — clients may only read their own record; no client self-promotion
+    match /admins/{adminUid} {
+      allow get: if isVerified() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
