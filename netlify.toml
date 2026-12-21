@@ -1,12 +1,13 @@
 [build]
   # Install dependencies with Bun (the project's package manager) first, so the
-  # build never depends on an automatic install step having run. --no-save
-  # keeps bun.lock untouched even if the installed Bun rewrites the lockfile.
-  command = "bun install --no-save && npm run build"
+  # build never depends on an automatic install step having run. The frozen
+  # lockfile keeps deploy builds identical to local builds.
+  command = "bun install --frozen-lockfile && npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
+  BUN_VERSION = "1.4.2"
 
 # The app routes on the URL path (shareable card links, /admin), so send
 # every unknown path to index.html instead of a 404.
