@@ -730,7 +730,9 @@ export class WonderlandEngine {
       this.raycaster.setFromCamera(this.pointerNdc, this.camera);
       const meshes = this.interactables.map((i) => i.hitMesh);
       const hits = this.raycaster.intersectObjects(meshes, false);
-      this.renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
+      // Use the themed cursor when one is selected, otherwise the normal pointer or default.
+      this.renderer.domElement.style.cursor =
+        hits.length > 0 ? 'var(--cursor-pointer, pointer)' : 'var(--cursor-default, default)';
     }
   }
 

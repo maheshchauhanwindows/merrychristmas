@@ -219,22 +219,47 @@
 }
 
 /* Christmas cursor themes */
+html[data-cursor="santa"] {
+  --cursor-default: url('/cursors/santa-hand.svg') 15 2, default;
+  --cursor-pointer: url('/cursors/santa-hand.svg') 15 2, pointer;
+}
+
 html[data-cursor="santa"] * {
-  cursor: url('/cursors/santa-hand.svg') 15 2, auto;
+  cursor: var(--cursor-default);
+}
+
+html[data-cursor="grinch"] {
+  --cursor-default: url('/cursors/grinch-hand.svg') 15 2, default;
+  --cursor-pointer: url('/cursors/grinch-hand.svg') 15 2, pointer;
 }
 
 html[data-cursor="grinch"] * {
-  cursor: url('/cursors/grinch-hand.svg') 15 2, auto;
+  cursor: var(--cursor-default);
+}
+
+html[data-cursor="ice"] {
+  --cursor-default: url('/cursors/ice-crystal.svg') 16 16, default;
+  --cursor-pointer: url('/cursors/ice-crystal.svg') 16 16, pointer;
 }
 
 html[data-cursor="ice"] * {
-  cursor: url('/cursors/ice-crystal.svg') 16 16, auto;
+  cursor: var(--cursor-default);
+}
+
+html[data-cursor="sock"] {
+  --cursor-default: url('/cursors/stocking.svg') 10 4, default;
+  --cursor-pointer: url('/cursors/stocking.svg') 10 4, pointer;
 }
 
 html[data-cursor="sock"] * {
-  cursor: url('/cursors/stocking.svg') 10 4, auto;
+  cursor: var(--cursor-default);
+}
+
+html[data-cursor="candycane"] {
+  --cursor-default: url('/cursors/candy-cane.svg') 16 4, default;
+  --cursor-pointer: url('/cursors/candy-cane.svg') 16 4, pointer;
 }
 
 html[data-cursor="candycane"] * {
-  cursor: url('/cursors/candy-cane.svg') 16 4, auto;
+  cursor: var(--cursor-default);
 }
