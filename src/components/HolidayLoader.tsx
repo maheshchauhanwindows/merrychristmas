@@ -38,7 +38,7 @@ export function HolidayLoader({
       </div>
 
       <h1 className="font-display mt-6 text-3xl font-semibold tracking-wide text-[#f6df9d] sm:text-4xl">
-        Northstar Noel
+        MerryChristmas
       </h1>
       <p className="mt-2.5 text-sm tracking-wide text-[#b5cae6]">{label}</p>
     </motion.div>

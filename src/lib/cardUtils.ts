@@ -123,7 +123,7 @@ export const DEMO_CARDS: Record<string, GreetingCardRecord> = {
   'demo-noel': {
     id: 'demo-noel',
     receiverName: 'Dear Friend',
-    senderName: 'Northstar Noel',
+    senderName: 'MerryChristmas',
     message:
       'May your Christmas sparkle with moments of warmth, peaceful wonder, and genuine joy.\n\nAs snow gently falls across the winter village, may every star in the sky carry a wish for happiness in the year ahead.',
     theme: 'midnight-gold',

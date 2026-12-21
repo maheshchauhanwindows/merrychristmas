@@ -1,4 +1,4 @@
-# Northstar Noel
+# MerryChristmas
 
 An interactive 3D Christmas greeting card experience with personalized shareable links, a winter village, and a private admin studio.
 

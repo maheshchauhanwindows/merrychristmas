@@ -26,7 +26,7 @@ interface WonderlandPageProps {
 const GENERIC_CARD: GreetingCardRecord = {
   id: 'public-wonderland',
   receiverName: 'Dear Friend',
-  senderName: 'Northstar Noel',
+  senderName: 'MerryChristmas',
   message: DEFAULT_MESSAGE_TEMPLATE,
   theme: 'midnight-gold',
   musicEnabled: true,
@@ -286,7 +286,7 @@ export function WonderlandPage({ cardId, onNavigateHome }: WonderlandPageProps) 
           onClick={onNavigateHome}
           className="font-display pointer-events-auto whitespace-nowrap text-xl font-semibold tracking-wide text-[#f6df9d] transition-opacity hover:opacity-85 sm:text-2xl"
         >
-          Northstar Noel
+          MerryChristmas
         </button>
 
         {isPersonalizedRoute && !cardNotFound && cardData && !cardOpen && loaderDone && (

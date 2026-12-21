@@ -400,7 +400,7 @@ export function AdminPage({ onNavigateHome, onOpenCard }: AdminPageProps) {
             onClick={onNavigateHome}
             className="font-display whitespace-nowrap text-2xl font-semibold text-[#f6df9d]"
           >
-            Northstar Noel
+            MerryChristmas
           </button>
 
           <div className="hidden items-center gap-2 text-xs text-[#9fb6d4] sm:flex">

@@ -1,5 +1,5 @@
 {
-  "name": "Northstar Noel",
+  "name": "MerryChristmas",
   "description": "A magical interactive 3D Christmas greeting card experience with personalized shareable links, winter wonderland village, and private admin studio.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
