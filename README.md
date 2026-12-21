@@ -48,5 +48,5 @@ Note: the app references a few root-relative image paths (`/src/assets/...`, `/a
 ## Firebase
 
 - Firestore security rules are in `firestore.rules`. Apply them to the Firebase project used by `firebase-applet-config.json`.
-- The primary admin email is set in `src/lib/firebase.ts` (`PRIMARY_ADMIN_EMAIL`) and must match the email in `firestore.rules`.
+- The admin emails are set in `src/lib/firebase.ts` (`ADMIN_EMAILS`) and must match the emails in `firestore.rules`.
 - Demo card: `/card/demo-noel`. Admin studio: `/admin`.

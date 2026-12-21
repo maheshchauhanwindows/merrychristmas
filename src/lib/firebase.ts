@@ -20,7 +20,10 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const PRIMARY_ADMIN_EMAIL = 'maheshchauhanwindows@gmail.com';
+export const ADMIN_EMAILS = [
+  'maheshchauhanwindows@gmail.com',
+  'maheshchauhanworkspace@gmail.com',
+];
 
 export enum OperationType {
   CREATE = 'create',
@@ -99,7 +102,7 @@ export async function signOutAdmin(): Promise<void> {
 
 export async function checkIsAuthorizedAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  if (user.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
+  if (user.email && ADMIN_EMAILS.some((email) => email.toLowerCase() === user.email!.toLowerCase())) {
     return true;
   }
   try {

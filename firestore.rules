@@ -33,7 +33,8 @@ service cloud.firestore {
     // Admin check: verified primary owner email OR explicit trusted record in /admins/{uid}
     function isAdmin() {
       return isVerified() && (
-        request.auth.token.email == 'maheshchauhanwindows@gmail.com'
+        (request.auth.token.email == 'maheshchauhanwindows@gmail.com'
+          || request.auth.token.email == 'maheshchauhanworkspace@gmail.com')
         || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
